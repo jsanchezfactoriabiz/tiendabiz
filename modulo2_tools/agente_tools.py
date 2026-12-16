@@ -1,11 +1,11 @@
 """
-Agente de compras de TiendaBIZ con 5 tools reales sobre SQLite.
+Agente de compras de TiendaBIZ con 6 tools reales sobre SQLite.
 
 Mismo bucle ReAct que modulo1_agente/agente_basico.py (pensar -> actuar -> observar),
 pero ahora las tools son la lógica real de la tienda (tienda/db.py).
 
     CONFIGURACIÓN  -> crear_cliente()      : .env, comprobación de la clave, modelo
-    TOOLS          -> TOOLS                : las 5 declaraciones que ve el modelo
+    TOOLS          -> TOOLS                : las 6 declaraciones que ve el modelo
                       FUNCIONES            : despachador nombre -> función de tienda/db.py
                       ejecutar_tool()      : ejecuta y convierte ErrorTienda en is_error
     LLM            -> llamar_modelo()      : Interactions API, store=False (+ reintento 429)
@@ -129,6 +129,28 @@ TOOLS = [
     },
     {
         "type": "function",
+        "name": "quitar_del_carrito",
+        # Regla IDEMPOTENCIA por diseño: fija la cantidad final en vez de restar,
+        # así que no necesita idempotency_key (repetir la llamada no cambia nada).
+        "description": (
+            "Cambia la cantidad de un producto que ya está en el carrito a cantidad_final "
+            "(0 = eliminarlo del carrito). La cantidad se fija, no se resta: repetir la llamada "
+            "da el mismo resultado. Úsala cuando el usuario quiera reducir la cantidad o "
+            "eliminar un producto del carrito. NO la uses para buscar productos (usa "
+            "buscar_productos) ni para ver qué hay en el carrito (usa ver_carrito)."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "carrito_id": {"type": "string", "description": "Identificador del carrito."},
+                "sku": {"type": "string", "description": "SKU del producto que ya está en el carrito."},
+                "cantidad_final": {"type": "integer", "minimum": 0, "maximum": 10, "description": "Unidades que deben quedar (0 = eliminarlo)."},
+            },
+            "required": ["carrito_id", "sku", "cantidad_final"],
+        },
+    },
+    {
+        "type": "function",
         "name": "crear_checkout",
         "description": (
             "Prepara el pedido con el contenido del carrito y devuelve el checkout_id y el total. "
@@ -150,12 +172,13 @@ TOOLS = [
     # Gemini solo puede pedir tools declaradas aquí, así que NO PUEDE pagar.
 ]
 
-# Despachador nombre -> función real. Solo estas 5 se pueden ejecutar.
+# Despachador nombre -> función real. Solo estas 6 se pueden ejecutar.
 FUNCIONES = {
     "buscar_productos": db.buscar_productos,
     "ver_producto": db.ver_producto,
     "ver_carrito": db.ver_carrito,
     "anadir_al_carrito": db.anadir_al_carrito,
+    "quitar_del_carrito": db.quitar_del_carrito,
     "crear_checkout": db.crear_checkout,
 }
 

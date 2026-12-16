@@ -52,3 +52,28 @@ def test_limite_por_pedido_en_codigo(con):
         db.crear_checkout("c-test", "clave-2")
     assert "supera el límite" in str(error.value)
     assert con.execute("SELECT COUNT(*) FROM checkouts").fetchone()[0] == 0
+
+
+def test_quitar_es_idempotente():
+    # Regla 6: idempotencia (fijar la cantidad final dos veces deja el mismo carrito)
+    db.anadir_al_carrito("c-test", "TAZA-01", 5)
+    db.quitar_del_carrito("c-test", "TAZA-01", 3)
+    carrito = db.quitar_del_carrito("c-test", "TAZA-01", 3)
+    assert carrito["lineas"][0]["cantidad"] == 3
+    assert carrito["total_eur"] == 28.5
+
+
+def test_quitar_sku_ausente_da_error_util():
+    # Regla 4: error útil (dato concreto: el sku + qué hacer: ver_carrito)
+    with pytest.raises(ErrorTienda) as error:
+        db.quitar_del_carrito("c-test", "TAZA-02", 1)
+    assert "TAZA-02" in str(error.value)
+    assert "ver_carrito" in str(error.value)
+
+
+def test_quitar_a_cero_elimina_la_linea():
+    # Regla: lectura/escritura (escritura reversible: cantidad_final 0 elimina la línea)
+    db.anadir_al_carrito("c-test", "TAZA-01", 2)
+    carrito = db.quitar_del_carrito("c-test", "TAZA-01", 0)
+    assert carrito["lineas"] == []
+    assert carrito["total_eur"] == 0
