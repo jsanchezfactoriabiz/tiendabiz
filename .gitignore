@@ -2,6 +2,7 @@
 .venv/
 __pycache__/
 traza.txt
-tutor.db
-modulo5_tutor/cursos/*/respuestas.db
 *.db
+dist/
+NOTES.md
+note.md
