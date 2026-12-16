@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tiendabiz-mcp"
+version = "0.1.0"
+description = "Servidor MCP de TiendaBIZ: tienda de prueba con datos ficticios (buscar, carrito y checkout sin cobro)."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["mcp", "model-context-protocol", "ecommerce", "demo"]
+dependencies = [
+    "mcp>=2,<3",
+    "python-dotenv",
+    "pydantic",
+]
+
+[project.scripts]
+tiendabiz-mcp = "modulo3_mcp.server:main"
+
+# Solo los paquetes tienda y modulo3_mcp: nada de los otros módulos del curso,
+# tests, apuntes, specs ni ficheros sueltos de la raíz (.env, *.db...).
+[tool.hatch.build.targets.wheel]
+packages = ["tienda", "modulo3_mcp"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["tienda", "modulo3_mcp", "README.md", "LICENSE", "pyproject.toml"]
+exclude = ["__pycache__", "*.pyc", "*.db", ".env"]

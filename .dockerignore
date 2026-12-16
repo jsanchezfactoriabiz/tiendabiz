@@ -1,0 +1,13 @@
+.venv
+.env
+*.db
+__pycache__
+.git
+.github
+tests
+apuntes
+specs
+traza.txt
+note.md
+NOTES.md
+prueba_key.py

@@ -22,7 +22,9 @@ import uuid
 
 from dotenv import load_dotenv
 
-load_dotenv(override=True)
+# Sin override: mandan las variables que pasa el host (Claude Desktop, Docker,
+# Render); el .env solo rellena las que falten.
+load_dotenv(override=False)
 
 # Límite por pedido: es un control de código, no una instrucción al modelo.
 LIMITE_POR_PEDIDO_EUR = float(os.getenv("LIMITE_POR_PEDIDO_EUR", "100"))

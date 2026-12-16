@@ -19,7 +19,10 @@ protocolo y cualquier print lo rompe. Los logs van a stderr con logging.
 
 Ejecutar desde la raíz del proyecto:
     python -m modulo3_mcp.server          (stdio)
-    python -m modulo3_mcp.server --http   (http://localhost:8000/mcp)
+    python -m modulo3_mcp.server --http   (http://0.0.0.0:$PORT/mcp, PORT=8000 por defecto)
+Instalado como paquete (tiendabiz-mcp):
+    tiendabiz-mcp          (stdio)
+    tiendabiz-mcp --http   (Streamable HTTP)
 """
 
 import functools
@@ -193,14 +196,26 @@ def compra_guiada(presupuesto: float) -> str:
 # TRANSPORTE
 # ---------------------------------------------------------------------------
 
-if __name__ == "__main__":
+def main():
+    """Punto de entrada del comando tiendabiz-mcp (y de python -m modulo3_mcp.server).
+
+    Sin argumentos: stdio. Con --http: Streamable HTTP en 0.0.0.0 y en el puerto de
+    la variable PORT (8000 si no existe). En un contenedor, "localhost" es el propio
+    contenedor y no se vería desde fuera; el PaaS (Render) decide el puerto con PORT.
+    """
     if "--http" in sys.argv:
-        log.info("TiendaBIZ MCP en http://localhost:8000/mcp (Streamable HTTP, stateless)")
-        mcp.run("streamable-http", host="localhost", port=8000,
+        host = "0.0.0.0"
+        port = int(os.getenv("PORT", "8000"))
+        log.info("TiendaBIZ MCP en http://%s:%d/mcp (Streamable HTTP, stateless)", host, port)
+        mcp.run("streamable-http", host=host, port=port,
                 streamable_http_path="/mcp", stateless_http=True)
     else:
         log.info("TiendaBIZ MCP por stdio")
         mcp.run()  # stdio por defecto
+
+
+if __name__ == "__main__":
+    main()
 
 # Probar con el MCP Inspector:
 #   npx @modelcontextprotocol/inspector "$(pwd)/.venv/bin/python" -m modulo3_mcp.server
